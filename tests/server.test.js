@@ -57,6 +57,7 @@ test('startServer cierra la base de datos cuando falla initializeDatabase o seed
             throw new Error('seed-failure');
           }
         },
+        createSessionStore: () => ({ stopCleanup: () => {} }),
         createApp: () => ({ listen: () => new EventEmitter() }),
         processRef
       });
@@ -83,6 +84,7 @@ test('startServer maneja errores del servidor HTTP y cierra la base de datos', (
     openDatabase: () => fakeDb,
     initializeDatabase: () => {},
     seedDatabase: () => {},
+    createSessionStore: () => ({ stopCleanup: () => {} }),
     createApp: () => ({
       listen: (_port, cb) => {
         cb();
@@ -125,6 +127,7 @@ test('shutdown no se ejecuta dos veces ante múltiples señales SIGINT/SIGTERM',
     openDatabase: () => fakeDb,
     initializeDatabase: () => {},
     seedDatabase: () => {},
+    createSessionStore: () => ({ stopCleanup: () => {} }),
     createApp: () => ({
       listen: () => fakeServer
     }),
@@ -166,6 +169,7 @@ test('shutdown fuerza cierre y libera BD si server.close supera el límite de ti
     openDatabase: () => fakeDb,
     initializeDatabase: () => {},
     seedDatabase: () => {},
+    createSessionStore: () => ({ stopCleanup: () => {} }),
     createApp: () => ({
       listen: () => fakeServer
     }),

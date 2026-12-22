@@ -8,7 +8,7 @@ const LEVEL_PRIORITY = Object.freeze({
 });
 
 const SENSITIVE_KEY_PATTERN =
-  /password|passwd|pwd|secret|cookie|authorization|token|csrf|api[_-]?key|session[_-]?id|^(sid|sess|session)$/i;
+  /password|passwd|pwd|secret|cookie|authorization|token|csrf|api[_-]?key|session[_-]?id|dtickets\.sid|connect\.sid|^(sid|sess|session)$/i;
 
 const SENSITIVE_STRING_PATTERNS = Object.freeze([
   {

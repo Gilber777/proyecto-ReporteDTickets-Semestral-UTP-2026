@@ -4,6 +4,7 @@ const { loadConfig } = require('./config/env');
 const { createLogger } = require('./utils/logger');
 const { openDatabase, initializeDatabase } = require('./db/database');
 const { seedDatabase } = require('./db/seed');
+const { SqliteSessionStore } = require('./session/sqliteSessionStore');
 const { createApp } = require('./app');
 
 const DEFAULT_SHUTDOWN_TIMEOUT_MS = 10000;
@@ -15,6 +16,7 @@ function startServer(overrides = {}) {
   const initDb = overrides.initializeDatabase || initializeDatabase;
   const seedDb = overrides.seedDatabase || seedDatabase;
   const makeApp = overrides.createApp || createApp;
+  const makeSessionStore = overrides.createSessionStore || ((options) => new SqliteSessionStore(options));
   const processRef = overrides.processRef || process;
   const shutdownTimeoutMs = overrides.shutdownTimeoutMs ?? DEFAULT_SHUTDOWN_TIMEOUT_MS;
 
@@ -25,8 +27,12 @@ function startServer(overrides = {}) {
   let dbClosed = false;
   let isShuttingDown = false;
   let server = null;
+  let sessionStore = null;
 
   function closeDbOnce() {
+    if (sessionStore && typeof sessionStore.stopCleanup === 'function') {
+      sessionStore.stopCleanup();
+    }
     if (dbClosed || !db) {
       return;
     }
@@ -85,7 +91,8 @@ function startServer(overrides = {}) {
   try {
     initDb(db);
     seedDb(db, config, logger);
-    app = makeApp({ db, logger });
+    sessionStore = makeSessionStore({ db });
+    app = makeApp({ db, config, logger, sessionStore });
   } catch (error) {
     logger.error('Error al inicializar DTickets; cerrando recursos.', { error });
     closeDbOnce();

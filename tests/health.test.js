@@ -2,6 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
 const { Writable } = require('node:stream');
 const express = require('express');
 const request = require('supertest');
@@ -48,9 +49,14 @@ test('GET /healthz devuelve 503 sin filtrar detalles cuando SQLite está cerrada
   const db = openDatabase(':memory:');
   const { logger } = createCaptureLogger();
   initializeDatabase(db);
+
+  const app = createApp({
+    db,
+    logger,
+    config: { sessionSecret: crypto.randomBytes(32).toString('base64url'), bcryptRounds: 10 }
+  });
   db.close();
 
-  const app = createApp({ db, logger });
   const res = await request(app).get('/healthz');
 
   assert.equal(res.status, 503);
@@ -65,7 +71,11 @@ test('rutas inexistentes devuelven 404 genérico sin stack trace ni query string
 
   try {
     initializeDatabase(db);
-    const app = createApp({ db, logger });
+    const app = createApp({
+      db,
+      logger,
+      config: { sessionSecret: crypto.randomBytes(32).toString('base64url'), bcryptRounds: 10 }
+    });
     const res = await request(app).get('/ruta-que-no-existe?token=secreto-123&email=test@example.com');
 
     assert.equal(res.status, 404);

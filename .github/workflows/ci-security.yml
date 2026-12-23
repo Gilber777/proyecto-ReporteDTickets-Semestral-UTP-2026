@@ -70,3 +70,53 @@ jobs:
           ignore-unfixed: true
           vuln-type: os,library
           severity: HIGH,CRITICAL
+
+      - name: Generar SBOM CycloneDX con Syft
+        uses: anchore/sbom-action@v0
+        with:
+          image: dtickets:${{ github.sha }}
+          format: cyclonedx-json
+          output-file: sbom.cdx.json
+          upload-artifact: false
+
+      - name: Subir artefacto SBOM
+        uses: actions/upload-artifact@v4
+        with:
+          name: dtickets-sbom-cyclonedx
+          path: sbom.cdx.json
+          retention-days: 30
+          if-no-files-found: error
+
+  publish-ghcr:
+    name: Publicar imagen en GHCR
+    runs-on: ubuntu-latest
+    needs:
+      - secret-scan
+      - tests-and-audit
+      - docker-build-scan
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Descargar codigo
+        uses: actions/checkout@v7
+
+      - name: Iniciar sesion en GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Construir imagen de produccion
+        run: |
+          docker build \
+            -t ghcr.io/gilber777/dtickets:${{ github.sha }} \
+            -t ghcr.io/gilber777/dtickets:latest \
+            .
+
+      - name: Publicar imagen en GHCR
+        run: |
+          docker push ghcr.io/gilber777/dtickets:${{ github.sha }}
+          docker push ghcr.io/gilber777/dtickets:latest

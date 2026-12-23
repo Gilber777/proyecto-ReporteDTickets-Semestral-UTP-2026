@@ -2,9 +2,9 @@
 
 Proyecto integrador de la materia **Aplicaciones Seguras** (UTP).
 
-> **Estado actual:** Fase 0, Fase 1, Fase 2 y Fase 3 (base segura, SQLite, logger/auditoría, autenticación con `bcrypt`, sesiones persistentes en SQLite, CSRF, `helmet`/CSP, `rate limiting`, RBAC, propiedad de tickets y **interfaz web responsive completa**).
+> **Estado actual:** Fase 0, Fase 1, Fase 2, Fase 3 y Fase 4 DevSecOps (base segura, SQLite, logger/auditoría, autenticación con `bcrypt`, sesiones persistentes en SQLite, CSRF, `helmet`/CSP, `rate limiting`, RBAC, propiedad de tickets, **interfaz web responsive completa**, Dockerfile endurecido, pipeline CI/CD con GitHub Actions, Gitleaks, `npm audit`, Dependabot, Trivy, SBOM CycloneDX y publicación en GHCR).
 >
-> El Dockerfile, pipeline CI/CD (GitHub Actions, SonarQube Cloud, Gitleaks, Trivy, SBOM, GHCR) y despliegue en Render se implementarán en las siguientes fases.
+> La integración de SonarQube Cloud en GitHub Actions (análisis previo documentado en `docs/04-sast.md`) y el despliegue en Render (`docs/06-nube.md`) siguen pendientes.
 
 ## Requisitos
 

@@ -45,6 +45,22 @@ test('GET /healthz devuelve 200 cuando SQLite responde y oculta x-powered-by', a
   }
 });
 
+test('GET /health responde igual que /healthz', async () => {
+  const db = openDatabase(':memory:');
+  const { logger } = createCaptureLogger();
+
+  try {
+    initializeDatabase(db);
+    const res = await request(createApp({ db, logger })).get('/health');
+
+    assert.equal(res.status, 200);
+    assert.equal(res.body.status, 'ok');
+    assert.equal(res.headers['cache-control'], 'no-store');
+  } finally {
+    db.close();
+  }
+});
+
 test('GET /healthz devuelve 503 sin filtrar detalles cuando SQLite está cerrada', async () => {
   const db = openDatabase(':memory:');
   const { logger } = createCaptureLogger();

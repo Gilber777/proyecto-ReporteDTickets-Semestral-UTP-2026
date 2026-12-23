@@ -36,6 +36,7 @@ COPY --from=builder /app/node_modules ./node_modules
 # Copiar archivos de la aplicación
 COPY package.json ./
 COPY src ./src
+COPY public ./public
 
 # Preparar directorio de base de datos
 RUN mkdir -p /app/data \

@@ -14,6 +14,7 @@ function createTicketsRouter({
   router.use(noStoreHeaders);
   router.use(requireAuth);
 
+  router.get('/stats', requireRole('admin'), ticketsController.stats);
   router.get('/', ticketsController.list);
   router.get('/:id', ticketsController.getById);
   router.post('/', requireCsrf, ticketsController.create);

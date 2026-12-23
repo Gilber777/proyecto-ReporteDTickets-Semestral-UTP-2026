@@ -14,5 +14,5 @@
     window.location.replace('/login.html');
   }
 
-  redirectBySession();
+  void redirectBySession();
 })();

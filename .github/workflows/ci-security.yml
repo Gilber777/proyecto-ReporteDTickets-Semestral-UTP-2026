@@ -1,0 +1,72 @@
+
+name: CI - Pruebas y Seguridad
+
+on:
+  push:
+    branches:
+      - main
+      - devops/pipeline-seguro
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  secret-scan:
+    name: Deteccion de secretos
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar codigo
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Analizar secretos con Gitleaks
+        uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: false
+
+  tests-and-audit:
+    name: Pruebas y auditoria de dependencias
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar codigo
+        uses: actions/checkout@v6
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Ejecutar pruebas
+        run: npm test
+
+      - name: Auditar dependencias
+        run: npm audit --audit-level=high
+
+  docker-build-scan:
+    name: Construccion y analisis con Trivy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar codigo
+        uses: actions/checkout@v6
+
+      - name: Construir imagen Docker
+        run: docker build -t dtickets:${{ github.sha }} .
+
+      - name: Analizar imagen con Trivy
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: dtickets:${{ github.sha }}
+          format: table
+          exit-code: '1'
+          ignore-unfixed: true
+          vuln-type: os,library
+          severity: HIGH,CRITICAL

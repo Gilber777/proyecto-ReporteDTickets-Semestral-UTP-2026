@@ -4,6 +4,10 @@ const { AppError } = require('../../utils/errors');
 
 function createTicketsService({ ticketsRepository }) {
   return Object.freeze({
+    getStats() {
+      return ticketsRepository.getStats();
+    },
+
     listTickets(currentUser, filters) {
       if (currentUser.role === 'admin') {
         return ticketsRepository.listAll(filters);

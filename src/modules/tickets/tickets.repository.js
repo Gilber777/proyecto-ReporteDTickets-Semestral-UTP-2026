@@ -82,6 +82,10 @@ function createTicketsRepository(db) {
     WHERE o.id = ?
   `);
 
+  const stmtCountAll = db.prepare('SELECT COUNT(*) AS total FROM tickets');
+  const stmtCountByStatus = db.prepare('SELECT status, COUNT(*) AS count FROM tickets GROUP BY status');
+  const stmtCountByPriority = db.prepare('SELECT priority, COUNT(*) AS count FROM tickets GROUP BY priority');
+
   const addObservationTx = db.transaction(({ ticketId, authorId, note }) => {
     const result = stmtInsertObservation.run(ticketId, authorId, note);
     stmtTouchTicket.run(ticketId);
@@ -89,6 +93,26 @@ function createTicketsRepository(db) {
   });
 
   return Object.freeze({
+    getStats() {
+      const total = stmtCountAll.get().total;
+      const byStatus = { open: 0, in_progress: 0, resolved: 0, closed: 0 };
+      const byPriority = { low: 0, medium: 0, high: 0, critical: 0 };
+
+      for (const row of stmtCountByStatus.all()) {
+        if (Object.hasOwn(byStatus, row.status)) {
+          byStatus[row.status] = row.count;
+        }
+      }
+
+      for (const row of stmtCountByPriority.all()) {
+        if (Object.hasOwn(byPriority, row.priority)) {
+          byPriority[row.priority] = row.count;
+        }
+      }
+
+      return { total, byStatus, byPriority };
+    },
+
     listForUser(userId, filters = {}) {
       const { whereClause, params } = buildFilterClause(filters, ['t.user_id = ?'], [userId]);
       const stmt = db.prepare(`${BASE_TICKET_SELECT}${whereClause} ORDER BY t.created_at DESC, t.id DESC`);

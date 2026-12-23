@@ -5,17 +5,21 @@ const { recordAuditEvent } = require('../utils/audit');
 
 function createBlockedHandler({ db, logger, eventType, message }) {
   return (req, res) => {
-    recordAuditEvent(db, logger, {
-      eventType,
-      userId: req.session ? req.session.userId : null,
-      ipAddress: req.ip,
-      targetType: 'route',
-      outcome: 'blocked',
-      details: {
-        method: req.method,
-        path: req.path || '/'
-      }
-    });
+    // Solo se audita el primer bloqueo de cada ventana por IP: registrar cada
+    // solicitud rechazada permitiría llenar audit_logs sin autenticarse (CWE-770).
+    if (req.rateLimit.used === req.rateLimit.limit + 1) {
+      recordAuditEvent(db, logger, {
+        eventType,
+        userId: req.session ? req.session.userId : null,
+        ipAddress: req.ip,
+        targetType: 'route',
+        outcome: 'blocked',
+        details: {
+          method: req.method,
+          path: req.path || '/'
+        }
+      });
+    }
 
     res.status(429).json({
       error: {

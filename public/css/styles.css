@@ -506,11 +506,6 @@ textarea.form-control {
 }
 
 /* ==================== Tabla / Lista de tickets ==================== */
-.table-wrap {
-  width: 100%;
-  overflow-x: auto;
-}
-
 .ticket-list {
   display: flex;
   flex-direction: column;

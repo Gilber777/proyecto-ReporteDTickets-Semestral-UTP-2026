@@ -1,19 +1,7 @@
 (function initAdminPage() {
   'use strict';
 
-  const {
-    apiFetch,
-    setCsrfToken,
-    clearElement,
-    createEl,
-    showAlert,
-    hideAlert,
-    createStatusBadge,
-    createPriorityBadge,
-    formatDate,
-    setButtonLoading,
-    logoutAndRedirect
-  } = window.DTickets;
+  const ui = window.DTickets;
 
   let currentTickets = [];
   let selectedTicketId = null;
@@ -62,121 +50,41 @@
   }
 
   function renderTickets() {
-    clearElement(ticketsListEl);
-
     const query = searchInput.value.trim().toLowerCase();
     const filtered = currentTickets.filter((ticket) => {
       if (!query) {
         return true;
       }
-      const haystack = `#${ticket.id} ${ticket.title} ${ticket.author_name} ${ticket.author_email}`.toLowerCase();
-      return haystack.includes(query);
+      return `#${ticket.id} ${ticket.title} ${ticket.author_name} ${ticket.author_email}`
+        .toLowerCase()
+        .includes(query);
     });
 
-    if (filtered.length === 0) {
-      ticketsListEl.appendChild(
-        createEl('div', 'empty-state', 'No hay solicitudes que coincidan con la búsqueda o filtros.')
-      );
-      return;
-    }
-
-    for (const ticket of filtered) {
-      const item = createEl(
-        'button',
-        ticket.id === selectedTicketId ? 'ticket-item ticket-item--active' : 'ticket-item'
-      );
-      item.type = 'button';
-
-      const top = createEl('div', 'ticket-item-top');
-      top.appendChild(createEl('h3', 'ticket-item-title', ticket.title));
-      top.appendChild(createEl('span', 'ticket-id', `#${ticket.id}`));
-
-      const meta = createEl('div', 'ticket-item-meta');
-      meta.appendChild(createStatusBadge(ticket.status));
-      meta.appendChild(createPriorityBadge(ticket.priority));
-      meta.appendChild(createEl('span', null, `${ticket.author_name} (${ticket.author_email})`));
-      meta.appendChild(createEl('span', null, formatDate(ticket.created_at)));
-
-      item.appendChild(top);
-      item.appendChild(meta);
-
-      item.addEventListener('click', () => {
-        void loadTicketDetail(ticket.id);
-      });
-
-      ticketsListEl.appendChild(item);
-    }
+    ui.renderTicketList(ticketsListEl, filtered, {
+      selectedTicketId,
+      emptyMessage: 'No hay solicitudes que coincidan con la búsqueda o filtros.',
+      buildExtraMeta: (ticket) => [
+        ui.createEl('span', null, `${ticket.author_name} (${ticket.author_email})`)
+      ],
+      onSelect: (ticketId) => {
+        void loadTicketDetail(ticketId);
+      }
+    });
   }
 
   function renderTicketDetail(ticket) {
-    clearElement(detailContainer);
-
-    const header = createEl('div', 'ticket-item-top');
-    header.appendChild(createEl('h3', 'card-title', ticket.title));
-    header.appendChild(createEl('span', 'ticket-id', `#${ticket.id}`));
-
-    const meta = createEl('div', 'detail-meta');
-
-    const authorBox = createEl('div');
-    authorBox.appendChild(createEl('span', 'detail-meta-label', 'Solicitante'));
-    authorBox.appendChild(createEl('span', null, `${ticket.author_name} (${ticket.author_email})`));
-
-    const statusBox = createEl('div');
-    statusBox.appendChild(createEl('span', 'detail-meta-label', 'Estado'));
-    statusBox.appendChild(createStatusBadge(ticket.status));
-
-    const priorityBox = createEl('div');
-    priorityBox.appendChild(createEl('span', 'detail-meta-label', 'Prioridad'));
-    priorityBox.appendChild(createPriorityBadge(ticket.priority));
-
-    const createdBox = createEl('div');
-    createdBox.appendChild(createEl('span', 'detail-meta-label', 'Creado'));
-    createdBox.appendChild(createEl('span', null, formatDate(ticket.created_at)));
-
-    meta.appendChild(authorBox);
-    meta.appendChild(statusBox);
-    meta.appendChild(priorityBox);
-    meta.appendChild(createdBox);
-
-    const descHeading = createEl('h4', 'card-title', 'Descripción');
-    const descBody = createEl('p', 'detail-description', ticket.description);
-
-    const divider = createEl('hr', 'section-divider');
-    const obsHeading = createEl('h4', 'card-title', 'Historial de observaciones');
-    const obsList = createEl('div', 'observations-list');
-
-    const observations = Array.isArray(ticket.observations) ? ticket.observations : [];
-    if (observations.length === 0) {
-      obsList.appendChild(
-        createEl('div', 'empty-state', 'Sin observaciones todavía.')
-      );
-    } else {
-      for (const obs of observations) {
-        const obsItem = createEl('article', 'observation-item');
-        const obsHeader = createEl('div', 'observation-header');
-        obsHeader.appendChild(createEl('span', 'observation-author', obs.author_name));
-        obsHeader.appendChild(createEl('span', null, formatDate(obs.created_at)));
-        obsItem.appendChild(obsHeader);
-        obsItem.appendChild(createEl('p', 'observation-note', obs.note));
-        obsList.appendChild(obsItem);
-      }
-    }
-
-    detailContainer.appendChild(header);
-    detailContainer.appendChild(meta);
-    detailContainer.appendChild(descHeading);
-    detailContainer.appendChild(descBody);
-    detailContainer.appendChild(divider);
-    detailContainer.appendChild(obsHeading);
-    detailContainer.appendChild(obsList);
-
+    ui.renderTicketDetailContent(detailContainer, ticket, {
+      showAuthor: true,
+      observationsHeading: 'Historial de observaciones',
+      emptyObservationsText: 'Sin observaciones todavía.'
+    });
     updateStatus.value = ticket.status;
     updatePriority.value = ticket.priority;
     adminControls.classList.remove('hidden');
   }
 
   async function loadStats() {
-    const data = await apiFetch('/api/tickets/stats');
+    const data = await ui.apiFetch('/api/tickets/stats');
     renderStats(data.stats || {});
   }
 
@@ -189,16 +97,14 @@
       params.set('priority', filterPriority.value);
     }
     const queryString = params.toString();
-    const url = queryString ? `/api/tickets?${queryString}` : '/api/tickets';
-
-    const data = await apiFetch(url);
+    const data = await ui.apiFetch(queryString ? `/api/tickets?${queryString}` : '/api/tickets');
     currentTickets = Array.isArray(data.tickets) ? data.tickets : [];
     renderTickets();
   }
 
   async function refreshAll() {
-    hideAlert(pageAlert);
-    setButtonLoading(refreshBtn, true, 'Actualizando...', 'Actualizar datos');
+    ui.hideAlert(pageAlert);
+    ui.setButtonLoading(refreshBtn, true, 'Actualizando...', 'Actualizar datos');
     try {
       await Promise.all([loadStats(), loadTickets()]);
     } catch (error) {
@@ -210,9 +116,9 @@
         window.location.href = '/dashboard.html';
         return;
       }
-      showAlert(pageAlert, error.message);
+      ui.showAlert(pageAlert, error.message);
     } finally {
-      setButtonLoading(refreshBtn, false, 'Actualizando...', 'Actualizar datos');
+      ui.setButtonLoading(refreshBtn, false, 'Actualizando...', 'Actualizar datos');
     }
   }
 
@@ -220,32 +126,17 @@
     selectedTicketId = ticketId;
     const requestId = ++detailRequestId;
 
-    hideAlert(actionAlert);
-    renderTickets();
-    adminControls.classList.add('hidden');
-    clearElement(detailContainer);
-    detailContainer.appendChild(createEl('div', 'empty-state', 'Cargando detalle...'));
-
-    try {
-      const data = await apiFetch(`/api/tickets/${ticketId}`);
-
-      if (requestId !== detailRequestId || selectedTicketId !== ticketId) {
-        return;
-      }
-
-      renderTicketDetail(data.ticket);
-    } catch (error) {
-      if (requestId !== detailRequestId || selectedTicketId !== ticketId) {
-        return;
-      }
-
-      if (error.status === 401) {
-        window.location.href = '/login.html';
-        return;
-      }
-      clearElement(detailContainer);
-      showAlert(actionAlert, error.message);
-    }
+    await ui.fetchTicketDetailGuarded({
+      ticketId,
+      detailContainer,
+      alertContainer: actionAlert,
+      isCurrent: () => requestId === detailRequestId && selectedTicketId === ticketId,
+      onBeforeLoad: () => {
+        renderTickets();
+        adminControls.classList.add('hidden');
+      },
+      onLoaded: renderTicketDetail
+    });
   }
 
   function updateObsCounter() {
@@ -253,7 +144,7 @@
   }
 
   function setupEvents() {
-    logoutBtn.addEventListener('click', () => logoutAndRedirect(logoutBtn));
+    logoutBtn.addEventListener('click', () => ui.logoutAndRedirect(logoutBtn));
     refreshBtn.addEventListener('click', () => refreshAll());
     searchInput.addEventListener('input', renderTickets);
     filterStatus.addEventListener('change', () => refreshAll());
@@ -274,35 +165,31 @@
       }
       const targetTicketId = selectedTicketId;
       const requestId = ++detailRequestId;
-      hideAlert(actionAlert);
-      setButtonLoading(updateSubmit, true, 'Guardando...', 'Guardar cambios');
+      ui.hideAlert(actionAlert);
+      ui.setButtonLoading(updateSubmit, true, 'Guardando...', 'Guardar cambios');
 
       try {
-        await apiFetch(`/api/tickets/${targetTicketId}`, {
+        await ui.apiFetch(`/api/tickets/${targetTicketId}`, {
           method: 'PATCH',
-          body: {
-            status: updateStatus.value,
-            priority: updatePriority.value
-          }
+          body: { status: updateStatus.value, priority: updatePriority.value }
         });
-        showAlert(actionAlert, `Ticket #${targetTicketId} actualizado correctamente.`, 'success');
+        ui.showAlert(actionAlert, `Ticket #${targetTicketId} actualizado correctamente.`, 'success');
         await Promise.all([loadStats(), loadTickets()]);
         if (requestId !== detailRequestId || selectedTicketId !== targetTicketId) {
           return;
         }
-        const detail = await apiFetch(`/api/tickets/${targetTicketId}`);
-        if (requestId !== detailRequestId || selectedTicketId !== targetTicketId) {
-          return;
+        const detail = await ui.apiFetch(`/api/tickets/${targetTicketId}`);
+        if (requestId === detailRequestId && selectedTicketId === targetTicketId) {
+          renderTicketDetail(detail.ticket);
         }
-        renderTicketDetail(detail.ticket);
       } catch (error) {
         if (error.status === 401) {
           window.location.href = '/login.html';
           return;
         }
-        showAlert(actionAlert, error.message);
+        ui.showAlert(actionAlert, error.message);
       } finally {
-        setButtonLoading(updateSubmit, false, 'Guardando...', 'Guardar cambios');
+        ui.setButtonLoading(updateSubmit, false, 'Guardando...', 'Guardar cambios');
       }
     });
 
@@ -313,39 +200,38 @@
       }
       const targetTicketId = selectedTicketId;
       const requestId = ++detailRequestId;
-      hideAlert(actionAlert);
+      ui.hideAlert(actionAlert);
 
       const note = observationNote.value.trim();
       if (note.length < 2 || note.length > 1000) {
-        showAlert(actionAlert, 'La observación debe tener entre 2 y 1000 caracteres.');
+        ui.showAlert(actionAlert, 'La observación debe tener entre 2 y 1000 caracteres.');
         return;
       }
 
-      setButtonLoading(observationSubmit, true, 'Registrando...', 'Registrar observación');
+      ui.setButtonLoading(observationSubmit, true, 'Registrando...', 'Registrar observación');
       try {
-        await apiFetch(`/api/tickets/${targetTicketId}/observations`, {
+        await ui.apiFetch(`/api/tickets/${targetTicketId}/observations`, {
           method: 'POST',
           body: { note }
         });
         observationForm.reset();
         updateObsCounter();
-        showAlert(actionAlert, 'Observación registrada correctamente.', 'success');
+        ui.showAlert(actionAlert, 'Observación registrada correctamente.', 'success');
         if (requestId !== detailRequestId || selectedTicketId !== targetTicketId) {
           return;
         }
-        const detail = await apiFetch(`/api/tickets/${targetTicketId}`);
-        if (requestId !== detailRequestId || selectedTicketId !== targetTicketId) {
-          return;
+        const detail = await ui.apiFetch(`/api/tickets/${targetTicketId}`);
+        if (requestId === detailRequestId && selectedTicketId === targetTicketId) {
+          renderTicketDetail(detail.ticket);
         }
-        renderTicketDetail(detail.ticket);
       } catch (error) {
         if (error.status === 401) {
           window.location.href = '/login.html';
           return;
         }
-        showAlert(actionAlert, error.message);
+        ui.showAlert(actionAlert, error.message);
       } finally {
-        setButtonLoading(observationSubmit, false, 'Registrando...', 'Registrar observación');
+        ui.setButtonLoading(observationSubmit, false, 'Registrando...', 'Registrar observación');
       }
     });
   }
@@ -355,7 +241,7 @@
     updateObsCounter();
 
     try {
-      const data = await apiFetch('/api/auth/me');
+      const data = await ui.apiFetch('/api/auth/me');
       if (!data || !data.user) {
         window.location.href = '/login.html';
         return;
@@ -364,7 +250,7 @@
         window.location.href = '/dashboard.html';
         return;
       }
-      setCsrfToken(data.csrfToken);
+      ui.setCsrfToken(data.csrfToken);
       userNameEl.textContent = data.user.name;
       await refreshAll();
     } catch {

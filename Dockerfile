@@ -12,8 +12,9 @@ RUN apt-get update \
 # Copiar archivos de dependencias
 COPY package.json package-lock.json ./
 
-# Instalar dependencias de producción
-RUN npm ci --omit=dev \
+# Instalar dependencias de producción sin ejecutar scripts arbitrarios de terceros
+RUN npm ci --omit=dev --ignore-scripts \
+    && npm rebuild bcrypt \
     && npm cache clean --force
 
 # Etapa 2: imagen final de producción

@@ -57,6 +57,12 @@ function createApp({ db, config = {}, logger, sessionStore, rateLimits }) {
   }
 
   app.use(createSecurityHeaders({ isProduction: effectiveConfig.isProduction }));
+
+  // Archivos estáticos servidos antes de express.json y session para evitar
+  // parseo innecesario y consultas de sesión en recursos públicos.
+  const publicDir = path.join(__dirname, '..', 'public');
+  app.use(express.static(publicDir, { index: 'index.html', dotfiles: 'deny' }));
+
   app.use(express.json({ limit: '16kb' }));
 
   const store = sessionStore || new SqliteSessionStore({ db });
@@ -145,10 +151,6 @@ function createApp({ db, config = {}, logger, sessionStore, rateLimits }) {
       requireCsrf
     })
   );
-
-  // Archivos estáticos de la interfaz (sin datos sensibles ni código inline).
-  const publicDir = path.join(__dirname, '..', 'public');
-  app.use(express.static(publicDir, { index: 'index.html', dotfiles: 'deny' }));
 
   app.use(notFoundHandler);
   app.use(createErrorHandler(logger));

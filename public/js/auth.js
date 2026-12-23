@@ -150,7 +150,7 @@
     });
   }
 
-  checkExistingSession();
+  void checkExistingSession();
   if (mode === 'login') {
     setupLoginForm();
   } else if (mode === 'register') {

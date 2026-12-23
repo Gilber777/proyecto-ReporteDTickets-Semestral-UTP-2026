@@ -101,7 +101,7 @@
       item.appendChild(meta);
 
       item.addEventListener('click', () => {
-        loadTicketDetail(ticket.id);
+        void loadTicketDetail(ticket.id);
       });
 
       ticketsListEl.appendChild(item);
@@ -264,7 +264,7 @@
       searchInput.value = '';
       filterStatus.value = '';
       filterPriority.value = '';
-      refreshAll();
+      void refreshAll();
     });
 
     updateForm.addEventListener('submit', async (event) => {
@@ -372,5 +372,5 @@
     }
   }
 
-  init();
+  void init();
 })();

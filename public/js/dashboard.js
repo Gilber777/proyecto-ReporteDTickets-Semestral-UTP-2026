@@ -109,7 +109,7 @@
       item.appendChild(meta);
 
       item.addEventListener('click', () => {
-        loadTicketDetail(ticket.id);
+        void loadTicketDetail(ticket.id);
       });
 
       ticketsListEl.appendChild(item);
@@ -321,5 +321,5 @@
     }
   }
 
-  init();
+  void init();
 })();

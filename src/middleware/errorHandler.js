@@ -12,6 +12,13 @@ function notFoundHandler(req, _res, next) {
   );
 }
 
+// Express y body-parser marcan los errores del cliente con `status` 4xx
+// (URL mal codificada, charset o Content-Encoding no soportado).
+function getClientErrorStatus(err) {
+  const status = err ? err.status : undefined;
+  return Number.isInteger(status) && status >= 400 && status < 500 ? status : null;
+}
+
 function createErrorHandler(logger) {
   return function errorHandler(err, req, res, next) {
     if (res.headersSent) {
@@ -35,6 +42,10 @@ function createErrorHandler(logger) {
       statusCode = 413;
       code = 'PAYLOAD_TOO_LARGE';
       publicMessage = 'La solicitud excede el tamaño máximo permitido.';
+    } else if (getClientErrorStatus(err) !== null) {
+      statusCode = getClientErrorStatus(err);
+      code = 'BAD_REQUEST';
+      publicMessage = 'La solicitud no es válida.';
     }
 
     if (logger) {

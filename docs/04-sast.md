@@ -104,7 +104,29 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
 
 El mismo cambio corrige dos avisos menores del plugin que SonarQube Cloud no reportó: un ternario anidado (S3358) y caracteres duplicados en una expresión (S5869).
 
-## 4. Pendiente
+## 4. Análisis actualizado del repositorio canónico
 
-- [ ] Analizar el repositorio del equipo en SonarQube Cloud
-- [ ] Capturas después de corregir y Quality Gate en verde
+Análisis ejecutado en **SonarQube Cloud** sobre el repositorio principal `Gilber777/proyecto-ReporteDTickets-Semestral-UTP-2026`, rama `main`, commit `4ba577fe`.
+
+- **Método de análisis:** SonarQube Cloud Automatic Analysis.
+- **Estado de la tarea de análisis:** `Success`.
+
+| Medida | Resultado |
+| --- | --- |
+| Security | 0 issues abiertos, calificación A |
+| Reliability | 0 issues abiertos, calificación A |
+| Maintainability | 0 issues abiertos, calificación A |
+| Security Hotspots | 0 |
+| Duplicación global (*overall*) | 1,2 % |
+| Quality Gate | **Not computed** (sin calcular) |
+
+### Limitaciones del Quality Gate en este análisis
+
+- El **Quality Gate** aparece como **`Not computed`**; **no** se declara aprobado (*Passed*).
+- Las condiciones de duplicación y cobertura en *New Code* fueron ignoradas por SonarQube Cloud porque el código nuevo tenía **menos de 20 líneas**.
+- La cobertura de pruebas (*coverage*) **no está disponible** con *Automatic Analysis* (requeriría ejecución basada en CI con reporte de cobertura).
+
+## 5. Pendiente
+
+- [ ] Evaluar un análisis con más de 20 líneas en *New Code* (o integración basada en CI con cobertura) para obtener un cálculo completo del Quality Gate.
+- [ ] Capturas del dashboard actualizado del repositorio canónico.

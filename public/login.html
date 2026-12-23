@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Iniciar sesión — DTickets</title>
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body data-auth-mode="login">
+    <main class="auth-page">
+      <section class="auth-card" aria-labelledby="login-title">
+        <div class="auth-header">
+          <div class="brand">
+            <span class="brand-mark" aria-hidden="true">DT</span>
+            <span>DTickets</span>
+          </div>
+          <h1 id="login-title">Iniciar sesión</h1>
+          <p>Accede al sistema de solicitudes de soporte técnico.</p>
+        </div>
+
+        <div id="auth-alert" class="alert hidden" role="alert" aria-live="polite"></div>
+
+        <form id="login-form" novalidate>
+          <div class="form-group">
+            <label for="login-email">Correo electrónico</label>
+            <input
+              id="login-email"
+              name="email"
+              type="email"
+              class="form-control"
+              autocomplete="email"
+              placeholder="usuario@ejemplo.edu"
+              maxlength="254"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="login-password">Contraseña</label>
+            <input
+              id="login-password"
+              name="password"
+              type="password"
+              class="form-control"
+              autocomplete="current-password"
+              placeholder="Tu contraseña"
+              required
+            />
+          </div>
+
+          <button id="login-submit" type="submit" class="btn btn-primary btn-block">
+            Iniciar sesión
+          </button>
+        </form>
+
+        <div class="auth-footer">
+          ¿No tienes una cuenta? <a href="/register.html">Crear cuenta</a>
+        </div>
+
+        <p class="security-note">
+          Sesión protegida con cookies HttpOnly y validación en servidor.
+        </p>
+      </section>
+    </main>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/auth.js"></script>
+  </body>
+</html>

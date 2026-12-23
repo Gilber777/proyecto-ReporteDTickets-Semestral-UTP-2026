@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mis tickets — DTickets</title>
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a href="/dashboard.html" class="brand">
+          <span class="brand-mark" aria-hidden="true">DT</span>
+          <span>
+            DTickets
+            <span class="brand-subtitle">Portal de soporte técnico</span>
+          </span>
+        </a>
+        <div class="topbar-actions">
+          <a id="admin-panel-link" href="/admin.html" class="btn btn-secondary btn-sm hidden">
+            Panel administrativo
+          </a>
+          <div class="user-pill">
+            <span id="current-user-name">Cargando...</span>
+            <span id="current-user-role" class="role-tag">usuario</span>
+          </div>
+          <button id="logout-btn" type="button" class="btn btn-secondary btn-sm">
+            Cerrar sesión
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="page-header">
+        <div>
+          <h1>Mis solicitudes de soporte</h1>
+          <p>Crea nuevos tickets y consulta el estado y las observaciones de tus solicitudes.</p>
+        </div>
+        <button id="refresh-btn" type="button" class="btn btn-secondary btn-sm">
+          Actualizar lista
+        </button>
+      </div>
+
+      <div id="page-alert" class="alert hidden" role="alert" aria-live="polite"></div>
+
+      <section class="stats-grid" aria-label="Resumen de tus solicitudes">
+        <div class="stat-card stat-card--accent">
+          <span class="stat-label">Total</span>
+          <span id="stat-total" class="stat-value">0</span>
+        </div>
+        <div class="stat-card stat-card--warning">
+          <span class="stat-label">Abiertos</span>
+          <span id="stat-open" class="stat-value">0</span>
+        </div>
+        <div class="stat-card stat-card--info">
+          <span class="stat-label">En progreso</span>
+          <span id="stat-in-progress" class="stat-value">0</span>
+        </div>
+        <div class="stat-card stat-card--success">
+          <span class="stat-label">Resueltos / Cerrados</span>
+          <span id="stat-done" class="stat-value">0</span>
+        </div>
+      </section>
+
+      <div class="workspace-grid">
+        <section class="stack">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Listado de tickets</h2>
+                <p class="card-subtitle">Solo se muestran los tickets asociados a tu cuenta.</p>
+              </div>
+            </div>
+
+            <div class="toolbar" role="search">
+              <label for="search-input" class="sr-only">Buscar tickets</label>
+              <input
+                id="search-input"
+                type="search"
+                class="form-control"
+                placeholder="Buscar por ID o título..."
+              />
+              <label for="filter-status" class="sr-only">Filtrar por estado</label>
+              <select id="filter-status" class="form-control">
+                <option value="">Todos los estados</option>
+                <option value="open">Abierto</option>
+                <option value="in_progress">En progreso</option>
+                <option value="resolved">Resuelto</option>
+                <option value="closed">Cerrado</option>
+              </select>
+              <label for="filter-priority" class="sr-only">Filtrar por prioridad</label>
+              <select id="filter-priority" class="form-control">
+                <option value="">Todas las prioridades</option>
+                <option value="low">Baja</option>
+                <option value="medium">Media</option>
+                <option value="high">Alta</option>
+                <option value="critical">Crítica</option>
+              </select>
+              <button id="clear-filters-btn" type="button" class="btn btn-secondary btn-sm">
+                Limpiar
+              </button>
+            </div>
+
+            <div id="tickets-list" class="ticket-list" aria-live="polite"></div>
+          </div>
+
+          <div class="card" id="detail-card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Detalle del ticket</h2>
+                <p class="card-subtitle">Selecciona una solicitud para ver su historial completo.</p>
+              </div>
+            </div>
+            <div id="ticket-detail">
+              <div class="empty-state">Selecciona un ticket de la lista para ver su detalle.</div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="card" aria-labelledby="new-ticket-title">
+          <div class="card-header">
+            <div>
+              <h2 id="new-ticket-title" class="card-title">Nueva solicitud</h2>
+              <p class="card-subtitle">Describe el problema con el mayor detalle posible.</p>
+            </div>
+          </div>
+
+          <div id="create-alert" class="alert hidden" role="alert" aria-live="polite"></div>
+
+          <form id="create-ticket-form" novalidate>
+            <div class="form-group">
+              <label for="ticket-title">Título</label>
+              <input
+                id="ticket-title"
+                name="title"
+                type="text"
+                class="form-control"
+                minlength="5"
+                maxlength="120"
+                placeholder="Ej. Error al acceder al correo institucional"
+                required
+              />
+              <span id="title-counter" class="form-hint">0 / 120 caracteres (mínimo 5)</span>
+            </div>
+
+            <div class="form-group">
+              <label for="ticket-priority">Prioridad sugerida</label>
+              <select id="ticket-priority" name="priority" class="form-control">
+                <option value="low">Baja</option>
+                <option value="medium" selected>Media</option>
+                <option value="high">Alta</option>
+                <option value="critical">Crítica</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="ticket-description">Descripción</label>
+              <textarea
+                id="ticket-description"
+                name="description"
+                class="form-control"
+                minlength="10"
+                maxlength="2000"
+                placeholder="Indica qué ocurrió, cuándo empezó y en qué equipo o servicio..."
+                required
+              ></textarea>
+              <span id="description-counter" class="form-hint">0 / 2000 caracteres (mínimo 10)</span>
+            </div>
+
+            <button id="create-submit" type="submit" class="btn btn-primary btn-block">
+              Crear ticket
+            </button>
+          </form>
+        </aside>
+      </div>
+    </main>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/dashboard.js"></script>
+  </body>
+</html>

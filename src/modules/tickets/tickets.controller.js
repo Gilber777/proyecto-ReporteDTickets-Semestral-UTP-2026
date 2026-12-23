@@ -11,6 +11,15 @@ const { recordAuditEvent } = require('../../utils/audit');
 
 function createTicketsController({ ticketsService, db, logger }) {
   return Object.freeze({
+    stats(_req, res, next) {
+      try {
+        const stats = ticketsService.getStats();
+        res.status(200).json({ stats });
+      } catch (error) {
+        next(error);
+      }
+    },
+
     list(req, res, next) {
       try {
         const filters = validateTicketFilters(req.query);

@@ -1,6 +1,7 @@
 'use strict';
 
 const crypto = require('node:crypto');
+const path = require('node:path');
 const express = require('express');
 const session = require('express-session');
 
@@ -144,6 +145,10 @@ function createApp({ db, config = {}, logger, sessionStore, rateLimits }) {
       requireCsrf
     })
   );
+
+  // Archivos estáticos de la interfaz (sin datos sensibles ni código inline).
+  const publicDir = path.join(__dirname, '..', 'public');
+  app.use(express.static(publicDir, { index: 'index.html', dotfiles: 'deny' }));
 
   app.use(notFoundHandler);
   app.use(createErrorHandler(logger));

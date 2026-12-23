@@ -9,7 +9,16 @@ Declaramos las herramientas de IA que usamos, para qué, y qué hubo que corregi
 | Herramienta | Quién | Para qué |
 | --- | --- | --- |
 | Claude (Anthropic) | Vianeth Valdés | Análisis OWASP con CWE y CVSS, documentos de los checks 1, 2, 3, 4, 6 y 7, correcciones H-01 a H-03 con sus pruebas, análisis en SonarQube Cloud, simulación del incidente, workflow de monitoreo y redacción del informe |
-| Antigravity (Google) | [COMPLETAR: quién] | [COMPLETAR: qué partes del código o del pipeline] |
+| Antigravity (Google) | Gilberto Cantoral | Implementar y modificar código, corregir hallazgos de SonarQube, endurecer el workflow de GitHub Actions y el Dockerfile, y reducir duplicación en JavaScript y CSS |
+| ChatGPT (OpenAI) | Gilberto Cantoral | Planificar la arquitectura, comprender conceptos de seguridad, analizar resultados de herramientas, revisar cambios y preparar instrucciones para Antigravity |
+
+### Cómo se usó Antigravity
+
+- Mejorar la gestión de dependencias y las configuraciones de seguridad.
+- Ejecutar `npm test`, `npm audit` y pruebas de construcción y ejecución de Docker.
+- Preparar ramas, commits y pull requests para revisión e integración.
+
+**Ejemplo:** en el PR #11, Antigravity modificó archivos de configuración, backend y frontend para corregir hallazgos de SonarQube. Después se verificó que las 40 pruebas pasaran y que `npm audit` no reportara vulnerabilidades.
 
 ## 2. Prompts representativos
 
@@ -27,10 +36,6 @@ Se copian como se escribieron.
 
 > Verifica específicamente: 1. Que hayan desaparecido las 7 incidencias de Reliability relacionadas con promesas sin gestionar. 2. El estado actual del Quality Gate. 3. Las condiciones fallidas de New Code.
 
-**Prompt 4. Antigravity**
-
-> [COMPLETAR: un prompt real]
-
 ## 3. Qué hubo que corregir
 
 | Qué generó la IA | Qué estaba mal | Cómo se corrigió |
@@ -38,14 +43,13 @@ Se copian como se escribieron.
 | Presentó los tres hallazgos (H-01 a H-03) como si vinieran de SonarQube | SonarQube reportó solo uno; los otros dos salieron de pruebas dinámicas | Se contrastó con el panel y [04-sast.md](docs/04-sast.md) ahora indica el origen de cada uno |
 | Afirmó que 7 llamadas de la interfaz no manejaban errores | Al leer el código, cada función ya tenía su `try/catch` | Se corrigió la auditoría. El PR #10 solo marcó las promesas con `void` |
 | Dio por actualizado el fork antes de analizarlo | El primer intento de sincronizar no se aplicó | Se comparó el commit con Git antes de aceptar el resultado |
-| [COMPLETAR: Antigravity] | [COMPLETAR] | [COMPLETAR] |
 
 ## 4. Cómo se revisó
 
 - Las correcciones H-01 a H-03 tienen pruebas que fallan con el código original y pasan con el corregido.
 - `npm audit` no reporta vulnerabilidades en las dependencias.
 - El pipeline aplica a este código los mismos controles que al resto.
-- En los prompts no se pegaron contraseñas, tokens ni archivos `.env`. [COMPLETAR: confirmar los tres]
+- Las herramientas fueron un apoyo: los cambios se revisaron y se integraron mediante pull requests.
 
 ## 5. Lecciones
 

@@ -1,0 +1,66 @@
+name: Monitoreo
+
+# Revisa la aplicación publicada cada 30 minutos. Si algo falla, el workflow
+# termina en rojo y GitHub envía el aviso por correo.
+# Requiere la variable de repositorio APP_URL (Settings > Secrets and variables
+# > Actions > Variables), por ejemplo https://mi-app.onrender.com
+
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: monitoreo
+  cancel-in-progress: false
+
+jobs:
+  revisar:
+    name: Salud y cabeceras de seguridad
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      APP_URL: ${{ vars.APP_URL }}
+    steps:
+      - name: Validar la configuración
+        run: |
+          case "$APP_URL" in
+            https://*) echo "Se revisará $APP_URL" ;;
+            *) echo "::error::Define la variable APP_URL con una dirección https://"; exit 1 ;;
+          esac
+
+      - name: Revisar /health
+        run: |
+          # El plan gratuito de Render tarda en despertar: por eso se reintenta.
+          curl --silent --show-error --fail --max-time 90 \
+            --retry 4 --retry-delay 15 --retry-all-errors \
+            --output salud.json "${APP_URL%/}/health"
+          cat salud.json; echo
+          jq --exit-status '.status == "ok" and .database == "up"' salud.json
+
+      - name: Revisar cabeceras de seguridad
+        run: |
+          curl --silent --show-error --fail --max-time 60 \
+            --dump-header cabeceras.txt --output /dev/null "${APP_URL%/}/health"
+          faltan=0
+          for cabecera in content-security-policy strict-transport-security \
+            x-content-type-options x-frame-options referrer-policy; do
+            if grep --ignore-case --quiet "^${cabecera}:" cabeceras.txt; then
+              echo "OK     $cabecera"
+            else
+              echo "::error::Falta la cabecera $cabecera"; faltan=1
+            fi
+          done
+          if grep --ignore-case --quiet '^x-powered-by:' cabeceras.txt; then
+            echo "::error::La cabecera x-powered-by revela la tecnología"; faltan=1
+          fi
+          exit "$faltan"
+
+      - name: Comprobar que la API exige sesión
+        run: |
+          codigo=$(curl --silent --max-time 60 --output /dev/null \
+            --write-out '%{http_code}' "${APP_URL%/}/api/tickets")
+          echo "GET /api/tickets sin sesión: $codigo"
+          test "$codigo" = "401"

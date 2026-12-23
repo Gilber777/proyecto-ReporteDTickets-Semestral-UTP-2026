@@ -89,7 +89,7 @@ function createApp({ db, config = {}, logger, sessionStore, rateLimits }) {
 
   app.locals.sessionStore = store;
 
-  app.get('/healthz', noStoreHeaders, (_req, res) => {
+  app.get(['/health', '/healthz'], noStoreHeaders, (_req, res) => {
     const healthy = isDatabaseHealthy(db);
     const statusCode = healthy ? 200 : 503;
 

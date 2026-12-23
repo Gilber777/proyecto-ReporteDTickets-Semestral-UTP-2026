@@ -16,7 +16,7 @@ const SENSITIVE_STRING_PATTERNS = Object.freeze([
     replacement: '$1[REDACTED]'
   },
   {
-    pattern: /\b(Bearer|Basic)\s+[A-Za-z0-9._~+/=-]+/gi,
+    pattern: /\b(Bearer|Basic)\s+[a-z0-9._~+/=-]+/gi,
     replacement: '$1 [REDACTED]'
   },
   {

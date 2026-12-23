@@ -8,7 +8,8 @@ const TICKET_PRIORITIES = Object.freeze(['low', 'medium', 'high', 'critical']);
 const TICKET_STATUS_SET = new Set(TICKET_STATUSES);
 const TICKET_PRIORITY_SET = new Set(TICKET_PRIORITIES);
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Las etiquetas del dominio excluyen el punto: no hay ambigüedad ni backtracking (CWE-1333).
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
 const POSITIVE_ID_PATTERN = /^[1-9]\d{0,15}$/;
 const MAX_PASSWORD_BYTES = 72;
 

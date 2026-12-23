@@ -37,6 +37,13 @@ function formatDetails(details) {
   };
 }
 
+function resolveLogLevel(persisted, outcome) {
+  if (!persisted) {
+    return 'error';
+  }
+  return outcome === 'success' ? 'info' : 'warn';
+}
+
 function recordAuditEvent(db, logger, event) {
   if (!event || typeof event !== 'object' || Array.isArray(event)) {
     if (logger) {
@@ -85,7 +92,7 @@ function recordAuditEvent(db, logger, event) {
   }
 
   if (logger) {
-    const level = !persisted ? 'error' : outcome === 'success' ? 'info' : 'warn';
+    const level = resolveLogLevel(persisted, outcome);
     const payload = {
       eventType,
       userId,

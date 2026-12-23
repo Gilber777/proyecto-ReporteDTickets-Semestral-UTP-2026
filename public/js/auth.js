@@ -108,7 +108,7 @@
         return;
       }
 
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      if (!/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(email)) {
         showAlert(alertBox, 'Ingresa un correo electrónico válido.');
         return;
       }

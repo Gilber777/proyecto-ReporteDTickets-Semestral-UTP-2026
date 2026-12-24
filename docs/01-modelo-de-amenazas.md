@@ -3,7 +3,7 @@
 > Proyecto integrador DTickets, Aplicaciones Seguras (UTP). Equipo: Gilberto Cantoral, Roberto Torres y Vianeth Valdés.  
 > Código revisado: commit `a7641fa` de `main`, 23/12/2026.
 
-## 1. La aplicación
+## 1. La aplicación.
 
 **DTickets** es una aplicación web para reportar y atender solicitudes de soporte técnico. Los usuarios crean tickets y siguen su avance. Los administradores los atienden, cambian su estado y prioridad, y agregan observaciones.
 
